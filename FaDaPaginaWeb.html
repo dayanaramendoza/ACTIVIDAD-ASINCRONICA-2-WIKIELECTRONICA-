@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaDa Electro-Calc ⚡</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== Paleta de Colores ===== */
+    /* Morado principal: #7F00FF (Electric Violet) */
+    /* Azul Neón: #00AAFF (Bright Cyan) */
+    /* Negro profundo: #05053D (Dark Ink) */
+    /* Fondo degradado: Negro a Morado/Azul */
+    /* Blanco para texto y displays */
+
+    /* ===== Estilo general ===== */
+    body {
+      margin: 0;
+      font-family: 'Rajdhani', sans-serif;
+      /* Fondo Negro Profundo con toques de Morado/Azul */
+      background: linear-gradient(135deg, #05053D, #1e006e, #05053D);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3em;
+      color: #ffffff;
+      /* Sombra que combina Morado y Azul */
+      text-shadow: 0 0 15px #7f00ff, 0 0 30px #00aaff;
+      margin: 0;
+    }
+
+    /* ===== Contenedor principal y Calculadora ===== */
+    .main-container {
+        display: flex;
+        gap: 40px;
+        align-items: flex-start;
+        max-width: 1100px;
+        width: 100%;
+    }
+
+    .calculator {
+      background: rgba(255, 255, 255, 0.05); /* Fondo casi negro/transparente */
+      border: 2px solid #7f00ff; /* Borde Morado */
+      border-radius: 20px;
+      /* Sombra Morada/Azul */
+      box-shadow: 0 0 25px rgba(127, 0, 255, 0.5), 0 0 50px rgba(0, 170, 255, 0.3);
+      padding: 20px;
+      width: 400px; /* Aumentado ligeramente para acomodar 4 pestañas */
+      min-width: 350px;
+    }
+
+    /* ===== Pestañas de Navegación (Modos) ===== */
+    .tabs {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+      flex-wrap: wrap; /* Permite que las pestañas se envuelvan si es necesario */
+    }
+
+    .tab-button {
+      flex-grow: 1;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8em; /* Fuente ligeramente más pequeña para 4 pestañas */
+      padding: 10px 5px;
+      border: none;
+      background: #05053D; /* Negro profundo para fondo inactivo */
+      color: #ddd;
+      cursor: pointer;
+      transition: 0.3s;
+      border-radius: 10px 10px 0 0;
+      border-bottom: 3px solid transparent;
+      margin: 2px; /* Pequeño margen entre botones */
+    }
+
+    .tab-button.active {
+      background: rgba(127, 0, 255, 0.3); /* Morado transparente */
+      color: #ffffff;
+      border-bottom: 3px solid #00aaff; /* Azul para el indicador activo */
+    }
+
+    /* ===== Contenido de las Pestañas (Modos) y Campos ===== */
+    .tab-content {
+      display: none;
+      padding-top: 10px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 1.1em;
+      color: #aaffff; /* Azul claro para las etiquetas */
+    }
+    
+    .conversion-controls {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .conversion-controls button {
+        background: none;
+        border: none;
+        color: #7f00ff; /* Morado */
+        font-size: 1.5em;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+
+    .conversion-controls button:hover {
+        color: #00aaff; /* Azul */
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 1.2em;
+      font-family: 'Orbitron', sans-serif;
+      border-radius: 8px;
+      border: 1px solid #00aaff;
+      background: #ffffff; /* Blanco para entrada */
+      color: #05053D; /* Texto Negro Profundo */
+      box-sizing: border-box;
+      text-align: right;
+    }
+
+    .result-display {
+      background: #333; /* Fondo oscuro */
+      color: #00ffaa; /* Verde neón para resultados (contraste) */
+      border: 1px solid #00aaff; /* Borde Azul */
+      font-weight: 700;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    /* Botones de cálculo */
+    .calc-button {
+      width: 100%;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.6em;
+      /* Degradado Morado/Azul */
+      background: linear-gradient(135deg, #7f00ff, #00aaff);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 10px rgba(127, 0, 255, 0.3);
+      margin-top: 15px;
+    }
+
+    .calc-button:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 15px rgba(0, 170, 255, 0.5);
+    }
+
+    .calc-button:active {
+      transform: scale(0.98);
+      background: linear-gradient(135deg, #5c00b8, #0077cc);
+    }
+
+    /* ===== Sección de Calculadora de Código de Colores ===== */
+    .color-code-calculator-section {
+        flex-grow: 1;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid #00aaff; /* Borde Azul */
+        border-radius: 20px;
+        box-shadow: 0 0 25px rgba(0, 170, 255, 0.5);
+        padding: 20px;
+        min-height: 400px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .color-code-calculator-section h2 {
+        font-family: 'Orbitron', sans-serif;
+        color: #7f00ff; /* Morado */
+        border-bottom: 2px solid #00aaff;
+        padding-bottom: 10px;
+        margin-top: 0;
+        width: 100%;
+        text-align: center;
+    }
+
+    .resistor-display {
+        display: flex;
+        align-items: center;
+        margin: 30px 0;
+        position: relative;
+        height: 60px; /* Altura para la resistencia */
+        width: 100%; /* Ancho total */
+        justify-content: center;
+    }
+
+    .resistor-body {
+        width: 250px; /* Ancho del cuerpo de la resistencia */
+        height: 30px;
+        background-color: #a0a0a0; /* Color base del cuerpo */
+        border-radius: 15px;
+        position: relative;
+        border: 2px solid #555;
+    }
+
+    .resistor-lead {
+        width: 50px;
+        height: 2px;
+        background-color: silver;
+    }
+
+    .resistor-lead.left {
+        margin-right: -2px; /* Superposición */
+    }
+
+    .resistor-lead.right {
+        margin-left: -2px; /* Superposición */
+    }
+
+    .band {
+        position: absolute;
+        height: 100%;
+        width: 10px; /* Ancho de la banda */
+        background-color: black; /* Color por defecto */
+        border-radius: 2px;
+    }
+
+    /* Posiciones de las bandas */
+    .band1 { left: 15%; }
+    .band2 { left: 30%; }
+    .band3 { left: 45%; } /* Multiplicador */
+    .band4 { right: 15%; } /* Tolerancia */
+
+    .color-selector-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 15px;
+        width: 100%;
+    }
+
+    .color-selector-group label {
+        color: #aaffff;
+        font-size: 1em;
+        margin-bottom: 5px;
+    }
+
+    .color-selector-group select {
+        width: 80%;
+        padding: 8px;
+        font-size: 1em;
+        border-radius: 5px;
+        border: 1px solid #7f00ff;
+        background-color: #05053D; /* Negro profundo */
+        color: white;
+        appearance: none; /* Eliminar estilo nativo del select */
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        cursor: pointer;
+        text-align: center;
+        text-align-last: center; /* Centrar texto en Firefox */
+    }
+
+    .color-selector-group select:focus {
+        outline: none;
+        border-color: #00aaff;
+        box-shadow: 0 0 5px #00aaff;
+    }
+    
+    .color-selector-group select option {
+        background-color: #05053D; /* Fondo de las opciones */
+        color: white;
+    }
+
+    .resistor-value-display {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.8em;
+        color: #00ffaa; /* Verde neón */
+        margin-top: 20px;
+        text-align: center;
+        border: 1px solid #00aaff;
+        padding: 10px;
+        border-radius: 8px;
+        width: 90%;
+        background-color: #333;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 40px;
+      color: #ddd;
+      font-size: 0.9em;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>FaDa Electro-Calc ⚡</h1>
+  </header>
+
+  <div class="main-container">
+
+    <div class="calculator">
+      <div class="tabs">
+        <button class="tab-button active" onclick="openMode('ohm')">Ley de Ohm</button>
+        <button class="tab-button" onclick="openMode('serie')">R. Serie</button>
+        <button class="tab-button" onclick="openMode('paralelo')">R. Paralelo</button>
+        <button class="tab-button" onclick="openMode('conv')">Conversiones</button>
+      </div>
+
+      <div id="ohm" class="tab-content active">
+        <div class="input-group">
+          <label for="ohm_v">Voltaje (V):</label>
+          <input type="number" id="ohm_v" placeholder="V">
+        </div>
+        <div class="input-group">
+          <label for="ohm_i">Corriente (I):</label>
+          <input type="number" id="ohm_i" placeholder="I">
+        </div>
+        <div class="input-group">
+          <label for="ohm_r">Resistencia (R):</label>
+          <input type="number" id="ohm_r" placeholder="R">
+        </div>
+        <div class="input-group">
+          <label>Resultado:</label>
+          <div id="ohm_result" class="result-display"></div>
+        </div>
+        <button class="calc-button" onclick="calculateOhm()">Calcular V, I o R</button>
+      </div>
+
+      <div id="serie" class="tab-content">
+        <div class="input-group">
+          <label>Resistencias (Ω) separadas por comas:</label>
+          <input type="text" id="resistenciaSerieInput" placeholder="Ej: 10, 220, 1000">
+        </div>
+        <div class="input-group">
+          <label>Resistencia Total (Rᵤ):</label>
+          <div id="serie_result" class="result-display"></div>
+        </div>
+        <button class="calc-button" onclick="calculateSerie()">Calcular Rᵤ en Serie</button>
+      </div>
+
+      <div id="paralelo" class="tab-content">
+        <div class="input-group">
+          <label>Resistencias (Ω) separadas por comas:</label>
+          <input type="text" id="resistenciaParaleloInput" placeholder="Ej: 100, 100, 470">
+        </div>
+        <div class="input-group">
+          <label>Resistencia Total (Rᵤ):</label>
+          <div id="paralelo_result" class="result-display"></div>
+        </div>
+        <button class="calc-button" onclick="calculateParalelo()">Calcular Rᵤ en Paralelo</button>
+      </div>
+
+      <div id="conv" class="tab-content">
+        
+        <h3>Corriente (A ↔ mA)</h3>
+        <div class="input-group conversion-controls">
+          <input type="number" id="amp_input" oninput="convertCurrent('A_to_mA')" placeholder="Amperios (A)">
+          <button onclick="clearConversion('current')">🔄</button>
+          <div id="milliamp_result" class="result-display" style="color: #ffffff;">Miliamperios (mA)</div>
+        </div>
+        <button class="calc-button" onclick="convertCurrent('A_to_mA')">A → mA</button>
+        <button class="calc-button" onclick="convertCurrent('mA_to_A')">mA → A</button>
+
+        <hr style="border-color: #7f00ff; margin: 20px 0;">
+
+        <h3>Resistencia (Ω ↔ kΩ)</h3>
+        <div class="input-group conversion-controls">
+          <input type="number" id="ohm_conv_input" oninput="convertResistance('Ohm_to_kOhm')" placeholder="Ohmios (Ω)">
+          <button onclick="clearConversion('resistance')">🔄</button>
+          <div id="kiloohm_result" class="result-display" style="color: #ffffff;">Kilohmios (kΩ)</div>
+        </div>
+        <button class="calc-button" onclick="convertResistance('Ohm_to_kOhm')">Ω → kΩ</button>
+        <button class="calc-button" onclick="convertResistance('kOhm_to_Ohm')">kΩ → Ω</button>
+
+      </div>
+
+    </div>
+
+    <div class="color-code-calculator-section">
+        <h2>Código de Colores de Resistencia</h2>
+        
+        <div class="resistor-display">
+            <div class="resistor-lead left"></div>
+            <div class="resistor-body">
+                <div class="band band1" style="background-color: black;"></div>
+                <div class="band band2" style="background-color: black;"></div>
+                <div class="band band3" style="left: 60%; background-color: black;"></div> 
+                <div class="band band4" style="left: 80%; background-color: goldenrod;"></div> 
+            </div>
+            <div class="resistor-lead right"></div>
+        </div>
+
+        <div class="color-selector-group">
+            <label for="band1_color">Banda 1 (Dígito):</label>
+            <select id="band1_color" onchange="calculateResistorValue()">
+                <option value="black">Negro (0)</option>
+                <option value="brown">Marrón (1)</option>
+                <option value="red">Rojo (2)</option>
+                <option value="orange">Naranja (3)</option>
+                <option value="yellow">Amarillo (4)</option>
+                <option value="green">Verde (5)</option>
+                <option value="blue">Azul (6)</option>
+                <option value="violet">Violeta (7)</option>
+                <option value="gray">Gris (8)</option>
+                <option value="white">Blanco (9)</option>
+            </select>
+        </div>
+
+        <div class="color-selector-group">
+            <label for="band2_color">Banda 2 (Dígito):</label>
+            <select id="band2_color" onchange="calculateResistorValue()">
+                <option value="black">Negro (0)</option>
+                <option value="brown">Marrón (1)</option>
+                <option value="red">Rojo (2)</option>
+                <option value="orange">Naranja (3)</option>
+                <option value="yellow">Amarillo (4)</option>
+                <option value="green">Verde (5)</option>
+                <option value="blue">Azul (6)</option>
+                <option value="violet">Violeta (7)</option>
+                <option value="gray">Gris (8)</option>
+                <option value="white">Blanco (9)</option>
+            </select>
+        </div>
+
+        <div class="color-selector-group">
+            <label for="band3_color">Banda 3 (Multiplicador):</label>
+            <select id="band3_color" onchange="calculateResistorValue()">
+                <option value="black">Negro (x1)</option>
+                <option value="brown">Marrón (x10)</option>
+                <option value="red">Rojo (x100)</option>
+                <option value="orange">Naranja (x1k)</option>
+                <option value="yellow">Amarillo (x10k)</option>
+                <option value="green">Verde (x100k)</option>
+                <option value="blue">Azul (x1M)</option>
+                <option value="violet">Violeta (x10M)</option>
+                <option value="gold">Oro (x0.1)</option>
+                <option value="silver">Plata (x0.01)</option>
+            </select>
+        </div>
+
+        <div class="color-selector-group">
+            <label for="band4_color">Banda 4 (Tolerancia):</label>
+            <select id="band4_color" onchange="calculateResistorValue()">
+                <option value="gold">Oro (±5%)</option>
+                <option value="silver">Plata (±10%)</option>
+                <option value="none">Ninguno (±20%)</option>
+            </select>
+        </div>
+
+        <div id="resistor_value_display" class="resistor-value-display">
+            Valor: 0 Ohms con ±5% Tolerancia
+        </div>
+
+    </div>
+
+  </div> <footer>
+    © 2025 FaDa Electro-Calc | Proyecto académico de electrónica
+  </footer>
+
+  <script>
+    /**
+     * Objeto con los valores de los colores para las bandas de resistencia.
+     */
+    const colorCodes = {
+        digit: {
+            "black": 0, "brown": 1, "red": 2, "orange": 3, "yellow": 4,
+            "green": 5, "blue": 6, "violet": 7, "gray": 8, "white": 9
+        },
+        multiplier: {
+            "black": 1, "brown": 10, "red": 100, "orange": 1000, "yellow": 10000,
+            "green": 100000, "blue": 1000000, "violet": 10000000,
+            "gold": 0.1, "silver": 0.01
+        },
+        // Valores de tolerancia simplificados para Oro, Plata y Ninguno (±20%)
+        tolerance: {
+            "gold": 5, "silver": 10, "none": 20
+        }
+    };
+
+    /**
+     * Función para cambiar entre modos (pestañas) de la calculadora.
+     * @param {string} modeId - El ID del contenido de la pestaña a mostrar ('ohm', 'serie', 'paralelo', 'conv').
+     */
+    function openMode(modeId) {
+      // Ocultar todos los contenidos de las pestañas
+      const contents = document.querySelectorAll('.tab-content');
+      contents.forEach(content => {
+        content.classList.remove('active');
+      });
+
+      // Quitar 'active' de todos los botones de pestañas
+      const buttons = document.querySelectorAll('.tab-button');
+      buttons.forEach(button => {
+        button.classList.remove('active');
+      });
+
+      // Mostrar el contenido de la pestaña seleccionada
+      document.getElementById(modeId).classList.add('active');
+
+      // Activar el botón de la pestaña seleccionada
+      document.querySelector(tab-button[onclick="openMode('${modeId}')"]).classList.add('active');
+    }
+
+    /* =========================================================================
+       Funciones de Cálculo Electrónico (Ley de Ohm, Serie, Paralelo)
+       ========================================================================= */
+
+    function calculateOhm() {
+      const V = parseFloat(document.getElementById('ohm_v').value);
+      const I = parseFloat(document.getElementById('ohm_i').value);
+      const R = parseFloat(document.getElementById('ohm_r').value);
+      let resultDisplay = document.getElementById('ohm_result');
+      let result = null;
+      let unit = '';
+
+      const count = [V, I, R].filter(val => !isNaN(val) && val !== null).length;
+
+      if (count !== 2) {
+        resultDisplay.textContent = 'Error: Ingrese solo 2 de 3 valores.';
+        return;
+      }
+
+      if (isNaN(V)) {
+        if (I <= 0 || R <= 0) {
+            resultDisplay.textContent = 'Error: I y R deben ser > 0.';
+            return;
+        }
+        result = I * R;
+        unit = ' V (Voltios)';
+      } else if (isNaN(I)) {
+        if (R <= 0) {
+            resultDisplay.textContent = 'Error: R no puede ser cero o negativa.';
+            return;
+        }
+        result = V / R;
+        unit = ' A (Amperios)';
+      } else if (isNaN(R)) {
+        if (I <= 0) {
+            resultDisplay.textContent = 'Error: I no puede ser cero o negativa.';
+            return;
+        }
+        result = V / I;
+        unit = ' Ω (Ohms)';
+      }
+
+      if (result !== null) {
+        resultDisplay.textContent = result.toFixed(4) + unit;
+      } else {
+        resultDisplay.textContent = 'Error de cálculo.';
+      }
+    }
+
+    function calculateSerie() {
+      const input = document.getElementById('resistenciaSerieInput').value;
+      const resultDisplay = document.getElementById('serie_result');
+      
+      const resistances = input.split(',').map(r => parseFloat(r.trim())).filter(r => !isNaN(r) && r > 0);
+
+      if (resistances.length < 1) {
+        resultDisplay.textContent = 'Error: Ingrese al menos un valor positivo.';
+        return;
+      }
+
+      const totalResistance = resistances.reduce((sum, current) => sum + current, 0);
+
+      resultDisplay.textContent = totalResistance.toFixed(4) + ' Ω (Ohms)';
+    }
+
+    function calculateParalelo() {
+      const input = document.getElementById('resistenciaParaleloInput').value;
+      const resultDisplay = document.getElementById('paralelo_result');
+      
+      const resistances = input.split(',').map(r => parseFloat(r.trim())).filter(r => !isNaN(r) && r > 0);
+
+      if (resistances.length < 2) {
+        resultDisplay.textContent = 'Error: Ingrese al menos dos valores positivos.';
+        return;
+      }
+
+      const sumOfInverses = resistances.reduce((sum, R) => sum + (1 / R), 0);
+
+      if (sumOfInverses === 0) {
+        resultDisplay.textContent = 'Error: Suma de inversos es cero.';
+        return;
+      }
+
+      const totalResistance = 1 / sumOfInverses;
+
+      resultDisplay.textContent = totalResistance.toFixed(4) + ' Ω (Ohms)';
+    }
+
+
+    /* =========================================================================
+       Funciones de Conversión de Unidades
+       ========================================================================= */
+
+    /**
+     * Convierte Amperios (A) a Miliamperios (mA) y viceversa.
+     * 1 A = 1000 mA
+     * @param {string} direction - 'A_to_mA' o 'mA_to_A'.
+     */
+    function convertCurrent(direction) {
+        const ampInput = document.getElementById('amp_input');
+        const milliampResult = document.getElementById('milliamp_result');
+        let value = parseFloat(ampInput.value);
+
+        if (isNaN(value)) {
+            milliampResult.textContent = 'Miliamperios (mA)';
+            return;
+        }
+
+        if (direction === 'A_to_mA') {
+            const result = value * 1000;
+            milliampResult.textContent = result.toFixed(4) + ' mA';
+        } else if (direction === 'mA_to_A') {
+            const result = value / 1000;
+            milliampResult.textContent = result.toFixed(4) + ' A';
+        }
+    }
+    
+    /**
+     * Convierte Ohmios (Ω) a Kilohmios (kΩ) y viceversa.
+     * 1 kΩ = 1000 Ω
+     * @param {string} direction - 'Ohm_to_kOhm' o 'kOhm_to_Ohm'.
+     */
+    function convertResistance(direction) {
+        const ohmInput = document.getElementById('ohm_conv_input');
+        const kiloohmResult = document.getElementById('kiloohm_result');
+        let value = parseFloat(ohmInput.value);
+
+        if (isNaN(value)) {
+            kiloohmResult.textContent = 'Kilohmios (kΩ)';
+            return;
+        }
+
+        if (direction === 'Ohm_to_kOhm') {
+            const result = value / 1000;
+            kiloohmResult.textContent = result.toFixed(4) + ' kΩ';
+        } else if (direction === 'kOhm_to_Ohm') {
+            const result = value * 1000;
+            kiloohmResult.textContent = result.toFixed(4) + ' Ω';
+        }
+    }
+
+    /** Limpia los campos de conversión. */
+    function clearConversion(type) {
+        if (type === 'current') {
+            document.getElementById('amp_input').value = '';
+            document.getElementById('milliamp_result').textContent = 'Miliamperios (mA)';
+        } else if (type === 'resistance') {
+            document.getElementById('ohm_conv_input').value = '';
+            document.getElementById('kiloohm_result').textContent = 'Kilohmios (kΩ)';
+        }
+    }
+
+    /* =========================================================================
+       Funciones del Calculador de Resistencia por Código de Colores
+       ========================================================================= */
+
+    function calculateResistorValue() {
+        const band1Color = document.getElementById('band1_color').value;
+        const band2Color = document.getElementById('band2_color').value;
+        const band3Color = document.getElementById('band3_color').value;
+        const band4Color = document.getElementById('band4_color').value;
+
+        // Actualizar los colores visuales de las bandas
+        document.querySelector('.band1').style.backgroundColor = band1Color;
+        document.querySelector('.band2').style.backgroundColor = band2Color;
+        document.querySelector('.band3').style.backgroundColor = band3Color;
+        document.querySelector('.band4').style.backgroundColor = band4Color;
+
+        // Obtener los valores numéricos
+        const digit1 = colorCodes.digit[band1Color];
+        const digit2 = colorCodes.digit[band2Color];
+        const multiplier = colorCodes.multiplier[band3Color];
+        const tolerance = colorCodes.tolerance[band4Color];
+
+        // Calcular el valor base de la resistencia
+        let resistanceValue = (digit1 * 10 + digit2) * multiplier;
+
+        // Formatear el valor para mostrarlo en Ohms, kOhms o MOhms
+        let formattedValue;
+        let unitText;
+
+        if (resistanceValue >= 1000000) {
+            formattedValue = (resistanceValue / 1000000).toFixed(2);
+            unitText = 'MegaOhms';
+        } else if (resistanceValue >= 1000) {
+            formattedValue = (resistanceValue / 1000).toFixed(2);
+            unitText = 'KiloOhms';
+        } else {
+            formattedValue = resistanceValue.toFixed(2);
+            unitText = 'Ohms';
+        }
+
+    // === CORRECCIÓN APLICADA AQUÍ: Se ajusta el formato del Template Literal ===
+    document.getElementById('resistor_value_display').textContent =
+      `Valor: ${formattedValue} ${unitText} con ±${tolerance}% Tolerancia`;
+    }
+
+    // Inicializar el modo 'Ley de Ohm' al cargar la página
+    document.addEventListener('DOMContentLoaded', () => {
+        openMode('ohm');
+        calculateResistorValue(); // Calcular el valor inicial de la resistencia al cargar
+    });
+  </script>
+</body>
+</html>
